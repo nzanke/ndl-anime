@@ -57,3 +57,11 @@ mark { background:oklch(0.93 0.09 95); color:inherit; border-radius:2px; }
 .guide th { background:var(--soft); white-space:nowrap; }
 .guide a { color:var(--fg); }
 .note { font-size:13px; background:var(--soft); border-left:3px solid var(--accent); padding:8px 12px; margin:10px 0; }
+/* コマ単位のリンク */
+ul.koma { list-style:none; margin:6px 0 0; padding:0 0 0 10px; border-left:2px solid var(--line); }
+ul.koma li { padding:2px 0; border:0; font-size:13px; display:flex; gap:8px; align-items:baseline; }
+ul.koma a { color:var(--fg); text-decoration:none; }
+ul.koma a:hover { color:var(--accent); text-decoration:underline; }
+.kn { display:inline-block; min-width:52px; font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent); }
+.kn small { font-size:10px; font-weight:400; color:var(--muted); margin-left:1px; }
+.pg { font-size:11px; color:var(--muted); }

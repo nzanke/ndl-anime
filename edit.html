@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>編集｜国会図書館 アニメ資料ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
+<link rel="stylesheet" href="style.css?v=20261127-2">
+<style>
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
+  .btn { font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; display:inline-flex; gap:5px; align-items:center; }
+  .btn.p { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .i { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  #status { margin-left:auto; font-size:12px; color:var(--muted); display:inline-flex; gap:4px; align-items:center; }
+  #status.ng { color:var(--accent); font-weight:700; }
+  .erow { display:flex; gap:8px; align-items:flex-start; }
+  .erow .body { flex:1; min-width:0; }
+  .ib { border:0; background:none; color:var(--muted); cursor:pointer; padding:4px; border-radius:4px; }
+  .ib:hover { color:var(--accent); background:var(--soft); }
+  .km { font-size:12px; color:var(--muted); margin-top:2px; }
+  dialog { border:1px solid var(--line); border-radius:10px; padding:0; width:min(640px, 96vw); max-height:92vh; background:var(--bg); color:var(--fg); }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  .dlg { padding:16px 18px; }
+  .dlg h2 { font-size:16px; margin:0 0 12px; }
+  .f { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .f label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+  .f .w { grid-column:1 / -1; }
+  .f input, .f select, .f textarea { font:inherit; font-size:15px; color:var(--fg); background:var(--bg); padding:7px 9px; border:1px solid var(--line); border-radius:6px; width:100%; }
+  .f textarea { min-height:70px; resize:vertical; }
+  .hint { font-size:11px; color:var(--muted); }
+  .hint.ok { color:oklch(0.55 0.13 150); }
+  fieldset { grid-column:1 / -1; border:1px solid var(--line); border-radius:8px; padding:8px 10px 10px; margin:0; }
+  legend { font-size:12px; font-weight:700; padding:0 4px; }
+  .krow { display:grid; grid-template-columns:1fr 1fr 70px 28px; gap:6px; margin-top:6px; align-items:start; }
+  .krow input { font:inherit; font-size:14px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); width:100%; }
+  .krow .kno { grid-column:1 / -1; font-size:11px; color:var(--muted); margin-top:-2px; }
+  @media (max-width:560px) { .f { grid-template-columns:1fr; } .krow { grid-template-columns:1fr 70px 28px; } .krow .kurl { grid-column:1 / -1; } }
+  .btns { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--fg); color:var(--bg); padding:8px 14px; border-radius:8px; font-size:13px; display:flex; gap:12px; align-items:center; z-index:50; }
+  #toast[hidden] { display:none; }
+  #toast button { font:inherit; font-size:13px; background:none; border:0; color:var(--bg); text-decoration:underline; cursor:pointer; }
+  .tok ol { font-size:13px; padding-left:1.3em; margin:0 0 10px; }
+  .tok input { width:100%; font-size:14px; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+<div class="wrap">
+  <nav class="nav"><a href="index.html">資料を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html" class="on">編集</a></nav>
+  <h1>リンクの編集</h1>
+  <p class="lead">資料の追加・編集・削除ができます。デジタルコレクションの資料には、書籍単位のリンクとコマ単位のリンクを付けられます。</p>
+  <div class="tools">
+    <button class="btn p" data-act="add"><svg class="i"><use href="#i-plus"/></svg>資料を追加</button>
+    <button class="btn" data-act="token"><svg class="i"><use href="#i-key"/></svg>保存の設定</button>
+    <span id="status"></span>
+  </div>
+  <input type="search" id="q" placeholder="編集する資料を検索">
+  <div class="chips" id="kinds"></div>
+  <p class="count" id="count"></p>
+  <ul class="list" id="list"></ul>
+</div>
+
+<dialog id="dlg"><form class="dlg" id="form" method="dialog" autocomplete="off">
+  <h2 id="dlgTitle">資料を追加</h2>
+  <div class="f">
+    <label class="w">書籍単位のリンク（デジタルコレクションなど）
+      <input type="url" name="u" placeholder="https://dl.ndl.go.jp/pid/1234567">
+      <span class="hint" id="uHint">コマのURLを貼った場合は、書籍のリンクとコマのリンクに自動で分けます。</span></label>
+    <label class="w">書名・名前（必須）<input type="text" name="t" required></label>
+    <label>著者・編者<input type="text" name="w"></label>
+    <label>出版者・提供元<input type="text" name="p"></label>
+    <label>出版年<input type="text" name="y" inputmode="numeric" placeholder="1978"></label>
+    <label>請求記号<input type="text" name="n" placeholder="KD745-3"></label>
+    <label>種類<select name="k" id="kSel"></select></label>
+    <label>小分類<input type="text" name="g" list="gList" placeholder="例：アニメ雑誌、通史"><datalist id="gList"></datalist></label>
+    <label class="w">使い方<select name="a">
+      <option value="net">ネットで見られる（インターネット公開）</option>
+      <option value="login">登録すれば自宅で（個人送信）</option>
+      <option value="visit">来館・遠隔複写（館内限定）</option>
+      <option value="mixed">資料により異なる</option></select></label>
+    <label class="w">紹介<textarea name="d" placeholder="どんな資料か、何が調べられるか"></textarea></label>
+    <fieldset><legend>コマ単位のリンク</legend>
+      <div class="hint">デジタルコレクションでページを開き、アドレス欄のURL（…/pid/番号/1/コマ番号）を貼ってください。</div>
+      <div id="komas"></div>
+      <button type="button" class="btn" data-act="addKoma" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>コマを追加</button>
+    </fieldset>
+    <fieldset><legend>そのほかのリンク（任意）</legend>
+      <div id="others"></div>
+      <button type="button" class="btn" data-act="addOther" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>リンクを追加</button>
+    </fieldset>
+  </div>
+  <div class="btns"><button type="button" class="btn" data-act="cancel">やめる</button><button type="submit" class="btn p" value="ok">保存</button></div>
+</form></dialog>
+
+<dialog id="tokenDlg"><div class="dlg tok">
+  <h2>保存の設定</h2>
+  <ol>
+    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub の Fine-grained token 作成ページ</a>を開く</li>
+    <li>Token name は「NDLアニメ資料」など。Repository access で「Only select repositories」→ ndl-anime を選ぶ</li>
+    <li>Permissions の「Contents」を Read and write にして作成し、表示された鍵を下に貼る</li>
+  </ol>
+  <p class="hint">鍵はこのブラウザの中にだけ記録され、GitHub 以外には送られません。未設定のあいだの編集はこのブラウザに残り、設定すると保存されます。</p>
+  <input id="tokenIn" type="password" placeholder="github_pat_…" autocomplete="off">
+  <div class="btns"><button class="btn" data-act="tokenClear">消す</button><button class="btn" data-act="tokenClose">閉じる</button><button class="btn p" data-act="tokenSave">保存</button></div>
+</div></dialog>
+
+<div id="toast" hidden><span id="toastMsg"></span><button data-act="undo">元に戻す</button></div>
+
+<script src="common.js?v=20261127-2"></script>
+<script>
+'use strict';
+const { KINDS, ACC, hue, kindsOf, parse, bookUrl, esc } = NDLA;
+const $ = s => document.querySelector(s);
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const OWNER = (location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '') || 'nzanke';
+const REPO = (location.hostname.endsWith('.github.io') && location.pathname.split('/')[1]) || 'ndl-anime';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const PATH = 'data/links.json';
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const norm = s => (s || '').normalize('NFKC').toLowerCase();
+const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+let CFG = LS.get('ndla-cfg', { token: '' });
+let pending = LS.get('ndla-pending', null);   // 未保存の links.json（文字列）
+let data = [], kind = '', editing = null, undoStack = [], syncTimer, syncing = false;
+
+/* ---------- 読み込み・保存 ---------- */
+async function load() {
+  if (pending) { data = JSON.parse(pending); return; }
+  let r;
+  if (CFG.token) r = await fetch(`${API}/contents/${PATH}?t=${Date.now()}`, { headers: { Authorization: 'Bearer ' + CFG.token, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+  if (!r || !r.ok) r = await fetch(PATH + '?t=' + Date.now(), { cache: 'no-store' });
+  data = await r.json();
+}
+function commit() {
+  pending = JSON.stringify(data, null, 1);
+  LS.set('ndla-pending', pending);
+  setStatus(); clearTimeout(syncTimer);
+  if (CFG.token) syncTimer = setTimeout(sync, 1200);
+  draw();
+}
+async function gh(method, path, body) {
+  const r = await fetch(API + path, { method, headers: { Authorization: 'Bearer ' + CFG.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  if (!r.ok) throw new Error(method + ' ' + path.split('/').slice(0, 3).join('/') + ' ' + r.status);
+  return r.json();
+}
+async function sync() {
+  if (!pending || !CFG.token) { setStatus(); return; }
+  if (syncing) { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1200); return; }
+  const snap = pending; syncing = true; setStatus('保存中…');
+  try {
+    const ref = await gh('GET', '/git/ref/heads/main');
+    const base = await gh('GET', '/git/commits/' + ref.object.sha);
+    const tree = await gh('POST', '/git/trees', { base_tree: base.tree.sha, tree: [{ path: PATH, mode: '100644', type: 'blob', content: snap + '\n' }] });
+    const cm = await gh('POST', '/git/commits', { message: 'ページ上の編集を保存', tree: tree.sha, parents: [ref.object.sha] });
+    await gh('PATCH', '/git/refs/heads/main', { sha: cm.sha });
+    if (pending === snap) { pending = null; localStorage.removeItem('ndla-pending'); }
+    syncing = false; setStatus();
+    if (pending) sync();
+  } catch (e) { syncing = false; setStatus('保存失敗：' + e.message, true); console.error(e); }
+}
+function setStatus(msg, ng) {
+  const s = $('#status');
+  s.classList.toggle('ng', !!ng || (!CFG.token && !!pending));
+  if (!msg) msg = !CFG.token ? (pending ? '未保存（保存の設定が必要）' : '保存未設定') : (pending ? '保存待ち' : '保存済み');
+  s.title = ng ? msg : '';
+  s.innerHTML = ic(pending ? 'cloud' : 'check') + esc(ng ? '保存失敗' : msg);
+}
+
+/* ---------- 一覧 ---------- */
+function drawKinds() {
+  const chip = (lb, v, n) => `<button class="chip${v === kind ? ' on' : ''}" data-k="${esc(v)}">${esc(lb)}<small>${n}</small></button>`;
+  $('#kinds').innerHTML = chip('すべて', '', data.length) +
+    kindsOf(data).map(k => chip(k, k, data.filter(x => x.k === k).length)).join('');
+}
+function draw() {
+  drawKinds();
+  const terms = norm($('#q').value).split(/\s+/).filter(Boolean);
+  const res = data.filter(x => (!kind || x.k === kind) &&
+    terms.every(t => norm([x.t, x.w, x.p, x.y, x.n, x.g, x.k, x.d, ...(x.km || []).map(m => m.h)].join(' ')).includes(t)));
+  $('#count').textContent = `${res.length} 件 / 全 ${data.length} 件`;
+  let html = '';
+  kindsOf(data).forEach(k => {
+    const rs = res.filter(x => x.k === k); if (!rs.length) return;
+    html += `<li class="ug"><span class="cat" style="--h:${hue(k)};margin-left:0">${esc(k)}</span> ${rs.length}件</li>`;
+    html += rs.map(x => {
+      const nk = (x.km || []).length, a = ACC[x.a] || ACC.visit;
+      return `<li><div class="erow"><div class="body">
+        <div class="t">${esc(x.t)}<span class="cat" style="--h:${a[1]}">${a[0]}</span></div>
+        <div class="meta">${[x.g, x.w, x.p, x.y].filter(Boolean).map(esc).join('／')}${x.n ? '　' + esc(x.n) : ''}</div>
+        ${nk ? `<div class="km">コマ単位のリンク ${nk}件：${(x.km).map(m => esc((parse(m.u) || {}).koma ?? '?') + 'コマ' + (m.h ? ' ' + esc(m.h) : '')).join('、')}</div>` : ''}
+      </div>
+      <button class="ib" data-act="edit" data-id="${esc(x.id)}" title="編集">${ic('pen')}</button>
+      <button class="ib" data-act="del" data-id="${esc(x.id)}" title="削除">${ic('del')}</button></div></li>`;
+    }).join('');
+  });
+  $('#list').innerHTML = html || '<li class="empty">該当する資料がありません。</li>';
+}
+
+/* ---------- 入力フォーム ---------- */
+const F = () => $('#form').elements;
+function komaRow(m = {}) {
+  const d = document.createElement('div'); d.className = 'krow';
+  d.innerHTML = `<input class="kurl" type="url" placeholder="https://dl.ndl.go.jp/pid/…/1/45" value="${esc(m.u)}">
+    <input class="kh" type="text" placeholder="見出し（記事名・場面など）" value="${esc(m.h)}">
+    <input class="kpg" type="text" placeholder="ページ" value="${esc(m.pg)}">
+    <button type="button" class="ib" data-act="rmRow" title="この行を消す">${ic('x')}</button>
+    <div class="kno"></div>`;
+  const show = () => { const p = parse(d.querySelector('.kurl').value); d.querySelector('.kno').textContent = p && p.koma ? `${p.koma}コマ目（pid ${p.pid}）` : (d.querySelector('.kurl').value ? 'コマ番号が読み取れません（…/pid/番号/1/コマ番号 の形のURLを貼ってください）' : ''); };
+  d.querySelector('.kurl').addEventListener('input', () => { show(); fromKoma(d.querySelector('.kurl').value); });
+  show(); $('#komas').append(d); return d;
+}
+function otherRow(l = ['', '']) {
+  const d = document.createElement('div'); d.className = 'krow';
+  d.style.gridTemplateColumns = '1fr 2fr 28px';
+  d.innerHTML = `<input class="ol" type="text" placeholder="ラベル" value="${esc(l[0])}"><input class="ou" type="url" placeholder="https://" value="${esc(l[1])}">
+    <button type="button" class="ib" data-act="rmRow" title="この行を消す">${ic('x')}</button>`;
+  $('#others').append(d);
+}
+// コマのURLから、書籍単位のリンクと書名を補う
+function fromKoma(url) {
+  const p = parse(url); if (!p) return;
+  if (!F().u.value) { F().u.value = bookUrl(p.pid); showUHint(); }
+  fetchTitle(p.pid);
+}
+function showUHint() {
+  const p = parse(F().u.value);
+  $('#uHint').className = 'hint' + (p ? ' ok' : '');
+  $('#uHint').textContent = p ? `デジタルコレクション pid ${p.pid}` : 'コマのURLを貼った場合は、書籍のリンクとコマのリンクに自動で分けます。';
+}
+const titleTried = new Set();
+async function fetchTitle(pid) {
+  if (F().t.value || titleTried.has(pid)) return; titleTried.add(pid);
+  try {   // IIIF マニフェストから書名などを読む（読めなければ何もしない）
+    const r = await fetch(`https://dl.ndl.go.jp/api/iiif/${pid}/manifest.json`); if (!r.ok) return;
+    const j = await r.json();
+    const lab = v => typeof v === 'string' ? v : Array.isArray(v) ? lab(v[0]) : v && (v['@value'] || lab(Object.values(v)[0])) || '';
+    if (!F().t.value) F().t.value = lab(j.label);
+    (j.metadata || []).forEach(m => {
+      const k = lab(m.label), v = lab(m.value);
+      if (/著者|creator|author/i.test(k) && !F().w.value) F().w.value = v;
+      if (/出版者|publisher/i.test(k) && !F().p.value) F().p.value = v;
+      if (/出版年|date|issued/i.test(k) && !F().y.value) { const y = /\d{4}/.exec(v); if (y) F().y.value = y[0]; }
+    });
+  } catch (e) {}
+}
+function openForm(x) {
+  editing = x ? x.id : null;
+  $('#dlgTitle').textContent = x ? '資料を編集' : '資料を追加';
+  $('#form').reset(); $('#komas').innerHTML = ''; $('#others').innerHTML = '';
+  $('#kSel').innerHTML = kindsOf(data).map(k => `<option>${esc(k)}</option>`).join('');
+  const v = x || { k: kind || 'デジタル資料', a: 'login' };
+  ['u', 't', 'w', 'p', 'y', 'n', 'g', 'd'].forEach(k => F()[k].value = v[k] || '');
+  F().k.value = v.k; F().a.value = v.a || 'visit';
+  fillGroups();
+  (v.km || []).forEach(komaRow); if (!x) komaRow();
+  (v.l || []).forEach(otherRow);
+  showUHint();
+  $('#dlg').showModal();
+}
+function fillGroups() {
+  $('#gList').innerHTML = [...new Set(data.filter(x => x.k === F().k.value).map(x => x.g).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('');
+}
+$('#kSel').addEventListener('change', fillGroups);
+$('#form').elements.u.addEventListener('input', () => {
+  const p = parse(F().u.value);
+  if (p && p.koma) {   // コマのURLが貼られたら、コマの行へ移して書籍のリンクにする
+    const empty = [...document.querySelectorAll('#komas .krow')].find(r => !r.querySelector('.kurl').value);
+    const row = empty || komaRow();
+    row.querySelector('.kurl').value = F().u.value; row.querySelector('.kurl').dispatchEvent(new Event('input'));
+    F().u.value = bookUrl(p.pid);
+  }
+  showUHint(); if (p) fetchTitle(p.pid);
+});
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = F(), o = {};
+  ['k', 'g', 'a', 't', 'w', 'p', 'y', 'n', 'u', 'd'].forEach(k => { const v = f[k].value.trim(); if (v) o[k] = v; });
+  const km = [...document.querySelectorAll('#komas .krow')].map(r => {
+    const m = { u: r.querySelector('.kurl').value.trim() }, h = r.querySelector('.kh').value.trim(), pg = r.querySelector('.kpg').value.trim();
+    if (h) m.h = h; if (pg) m.pg = pg; return m;
+  }).filter(m => m.u);
+  if (km.length) km.sort((a, b) => ((parse(a.u) || {}).koma || 0) - ((parse(b.u) || {}).koma || 0));
+  if (km.length) o.km = km;
+  const l = [...document.querySelectorAll('#others .krow')].map(r => [r.querySelector('.ol').value.trim(), r.querySelector('.ou').value.trim()]).filter(x => x[1]).map(x => [x[0] || 'リンク', x[1]]);
+  if (l.length) o.l = l;
+  if (!o.u && km.length) { const p = parse(km[0].u); if (p) o.u = bookUrl(p.pid); }
+  if (!o.u) { alert('書籍単位のリンクか、コマ単位のリンクを1つ以上入れてください。'); return; }
+  if (editing) { const i = data.findIndex(x => x.id === editing); undoStack.push(['edit', i, data[i]]); data[i] = Object.assign({ id: editing }, o); toast('変更しました'); }
+  else { data.unshift(Object.assign({ id: uid() }, o)); undoStack.push(['add', data[0].id]); toast('追加しました'); }
+  $('#dlg').close(); commit();
+});
+
+/* ---------- ボタン ---------- */
+let toastTimer;
+function toast(msg) { $('#toastMsg').textContent = msg; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').hidden = true, 6000); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act],[data-k]'); if (!b) return;
+  if (b.dataset.k !== undefined && !b.dataset.act) { kind = b.dataset.k; draw(); return; }
+  const id = b.dataset.id;
+  switch (b.dataset.act) {
+    case 'add': openForm(null); break;
+    case 'edit': openForm(data.find(x => x.id === id)); break;
+    case 'del': { const i = data.findIndex(x => x.id === id); undoStack.push(['del', i, data[i]]); data.splice(i, 1); toast('削除しました'); commit(); break; }
+    case 'undo': {
+      const u = undoStack.pop(); if (!u) break;
+      if (u[0] === 'del') data.splice(u[1], 0, u[2]);
+      else if (u[0] === 'edit') data[u[1]] = u[2];
+      else if (u[0] === 'add') data = data.filter(x => x.id !== u[1]);
+      $('#toast').hidden = !undoStack.length; commit(); break;
+    }
+    case 'addKoma': komaRow(); break;
+    case 'addOther': otherRow(); break;
+    case 'rmRow': b.closest('.krow').remove(); break;
+    case 'cancel': $('#dlg').close(); break;
+    case 'token': $('#tokenIn').value = CFG.token; $('#tokenDlg').showModal(); break;
+    case 'tokenClose': $('#tokenDlg').close(); break;
+    case 'tokenClear': CFG.token = ''; LS.set('ndla-cfg', CFG); $('#tokenIn').value = ''; setStatus(); break;
+    case 'tokenSave': CFG.token = $('#tokenIn').value.trim(); LS.set('ndla-cfg', CFG); $('#tokenDlg').close(); setStatus(); if (pending) sync(); break;
+  }
+});
+$('#q').addEventListener('input', draw);
+
+load().then(() => { draw(); setStatus(); if (pending && CFG.token) sync(); })
+  .catch(e => { $('#count').textContent = '読み込みに失敗しました：' + e.message; });
+</script>
+</body>
+</html>

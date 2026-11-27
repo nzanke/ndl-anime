@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261127-1">
+<link rel="stylesheet" href="style.css?v=20261127-2">
 </head>
 <body>
 <div class="wrap">
-  <nav class="nav"><a href="index.html" class="on">資料を探す</a><a href="guide.html">調べ方の手引き</a></nav>
+  <nav class="nav"><a href="index.html" class="on">資料を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html" style="margin-left:auto">編集</a></nav>
   <h1>国会図書館 アニメ資料ガイド</h1>
   <p class="lead">国立国会図書館（NDL）で読める・調べられるアニメ関連資料への案内です。検索欄とカテゴリで絞り込めます。</p>
 
@@ -37,28 +37,26 @@
   <footer class="foot">掲載内容は国立国会図書館のウェブサイト（リサーチ・ナビほか）をもとに紹介しています。利用条件は変わることがあるので、リンク先で最新の情報をご確認ください。誤りのご指摘などは X（<a href="https://x.com/bg75gf" target="_blank" rel="noopener">@bg75gf</a>）までご連絡ください。</footer>
 </div>
 
-<script src="data.js?v=20261127-1"></script>
+<script src="common.js?v=20261127-2"></script>
 <script>
-(() => {
+(async () => {
   const $ = id => document.getElementById(id);
-  const data = window.NDL_ANIME || [];
-  const KINDS = ['調べ方案内', 'データベース・サービス', 'コレクション', '参考図書'];
-  const HUES = { '調べ方案内':150, 'データベース・サービス':250, 'コレクション':300, '参考図書':25 };
-  const ACC = { net:['ネットで見られる',190], login:['登録すれば自宅で',70], visit:['来館・遠隔複写',345], mixed:['資料により異なる',110] };
+  const { ACC, hue, kindsOf, parse, bookUrl, esc } = NDLA;
+  let data = [];
+  try { data = await (await fetch('data/links.json', { cache: 'no-cache' })).json(); }
+  catch (e) { $('count').textContent = '資料データを読み込めませんでした。'; return; }
   const norm = s => (s || '').normalize('NFKC').toLowerCase();
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  data.forEach(x => { x._s = norm([x.t, x.w, x.p, x.y, x.n, x.g, x.k, x.d].join(' ')); });
+  data.forEach(x => { x._s = norm([x.t, x.w, x.p, x.y, x.n, x.g, x.k, x.d, ...(x.km || []).map(m => m.h)].join(' ')); });
+  const KINDS = kindsOf(data).filter(k => data.some(x => x.k === k));
 
   let kind = '', group = '';
-
-  // カテゴリボタン（件数つき）
   function chip(label, val, cur, n) {
     return `<button class="chip${val === cur ? ' on' : ''}" data-v="${esc(val)}">${esc(label)}<small>${n}</small></button>`;
   }
   function drawKinds() {
     $('kinds').innerHTML = chip('すべて', '', kind, data.length) +
       KINDS.map(k => chip(k, k, kind, data.filter(x => x.k === k).length)).join('');
-    const gs = kind ? [...new Set(data.filter(x => x.k === kind).map(x => x.g))] : [];
+    const gs = kind ? [...new Set(data.filter(x => x.k === kind).map(x => x.g).filter(Boolean))] : [];
     $('groups').hidden = gs.length < 2;
     $('groups').innerHTML = gs.length < 2 ? '' :
       chip('すべて', '', group, data.filter(x => x.k === kind).length) +
@@ -73,7 +71,6 @@
     group = b.dataset.v; drawKinds(); search();
   });
 
-  // 検索語を強調
   let terms = [];
   const hl = s => {
     let h = esc(s || '');
@@ -87,11 +84,18 @@
   function row(x) {
     const a = ACC[x.a] || ACC.visit;
     const meta = [x.w, x.p, x.y].filter(Boolean).map(hl).join('／') + (x.n ? `　請求記号 <span class="no">${hl(x.n)}</span>` : '');
-    const links = (x.l || []).map(([lb, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(lb)} ↗</a>`).join('');
+    const p = parse(x.u);
+    const links = (p ? [`<a href="${esc(bookUrl(p.pid))}" target="_blank" rel="noopener">書籍を開く ↗</a>`] : [])
+      .concat((x.l || []).map(([lb, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(lb)} ↗</a>`)).join('');
+    const km = (x.km || []).map(m => {
+      const q = parse(m.u) || {};
+      return `<li><a href="${esc(m.u)}" target="_blank" rel="noopener"><span class="kn">${q.koma ?? '—'}<small>コマ</small></span>${m.h ? hl(m.h) : '（見出しなし）'}</a>${m.pg ? `<span class="pg">p.${esc(m.pg)}</span>` : ''}</li>`;
+    }).join('');
     return `<li>
       <div class="t"><a href="${esc(x.u)}" target="_blank" rel="noopener">${hl(x.t)}</a><span class="cat" style="--h:${a[1]}">${a[0]}</span></div>
       ${meta ? `<div class="meta">${meta}</div>` : ''}
       ${x.d ? `<p class="d">${hl(x.d)}</p>` : ''}
+      ${km ? `<ul class="koma">${km}</ul>` : ''}
       ${links ? `<div class="links">${links}</div>` : ''}
     </li>`;
   }
@@ -108,7 +112,7 @@
     KINDS.forEach(k => {
       const rs = res.filter(x => x.k === k);
       if (!rs.length) return;
-      html += `<li class="ug"><span class="cat" style="--h:${HUES[k]};margin-left:0">${k}</span> ${rs.length}件</li>` + rs.map(row).join('');
+      html += `<li class="ug"><span class="cat" style="--h:${hue(k)};margin-left:0">${esc(k)}</span> ${rs.length}件</li>` + rs.map(row).join('');
     });
     $('list').innerHTML = html;
   }
