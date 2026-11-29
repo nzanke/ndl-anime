@@ -77,3 +77,10 @@ ul.koma a:hover { color:var(--accent); text-decoration:underline; }
 ul.koma { margin-top:4px; }
 /* PCでは全体を80％に縮めて一覧性を上げる（スマホはそのまま） */
 @media (min-width:700px) { body { zoom:.8; } .wrap { max-width:1080px; } }
+/* 必ず1行：折り返さず、入りきらない書名は末尾を「…」で省く */
+.line { flex-wrap:nowrap; white-space:nowrap; overflow:hidden; }
+.line > * { flex:0 0 auto; }
+.line .t { flex:0 1 auto; min-width:3em; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:699px) { .line .ol { display:none; } }
+/* 幅が足りないときは、書名より先に著者・発行年を縮める */
+.line .sub { flex:0 4 auto; min-width:2.5em; overflow:hidden; text-overflow:ellipsis; }
