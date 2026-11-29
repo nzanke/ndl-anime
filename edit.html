@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261130-1">
+<link rel="stylesheet" href="style.css?v=20261130-2">
 <style>
   .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
   .btn { font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; display:inline-flex; gap:5px; align-items:center; }
@@ -82,7 +82,7 @@
   <div class="f">
     <label class="w">書籍単位のリンク（デジタルコレクションなど）
       <input type="url" name="u" placeholder="https://dl.ndl.go.jp/pid/1234567">
-      <span class="hint" id="uHint">コマのURLを貼った場合は、書籍のリンクとコマのリンクに自動で分けます。</span></label>
+      <span class="hint" id="uHint">コマのURLを貼っても、書籍のURLに直して入れます。</span></label>
     <label class="w">書名・名前（必須）<input type="text" name="t" required></label>
     <label>著者・編者<input type="text" name="w"></label>
     <label>出版者・提供元<input type="text" name="p"></label>
@@ -133,10 +133,10 @@
 
 <div id="toast" hidden><span id="toastMsg"></span><button data-act="undo">元に戻す</button></div>
 
-<script src="common.js?v=20261130-1"></script>
+<script src="common.js?v=20261130-2"></script>
 <script>
 'use strict';
-const { ACC, hue, tagsOf, parse, bookUrl, esc } = NDLA;
+const { ACC, hue, tagsOf, parse, bookUrl, esc, fix } = NDLA;
 const $ = s => document.querySelector(s);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -163,7 +163,7 @@ async function getFile(path) {
   if (!r || !r.ok) r = await fetch(path + '?t=' + Date.now(), { cache: 'no-store' });
   return r.ok ? r.json() : [];
 }
-async function load() { [data, cats] = await Promise.all([getFile(PL), getFile(PC)]); }
+async function load() { [data, cats] = await Promise.all([getFile(PL), getFile(PC)]); data.forEach(fix); }
 function commit(withCats) {
   pending[PL] = JSON.stringify(data, null, 1);
   if (withCats) pending[PC] = JSON.stringify(cats, null, 1);
@@ -269,7 +269,7 @@ function fromKoma(url) {
 function showUHint() {
   const p = parse(F().u.value);
   $('#uHint').className = 'hint' + (p ? ' ok' : '');
-  $('#uHint').textContent = p ? `デジタルコレクション pid ${p.pid}` : 'コマのURLを貼った場合は、書籍のリンクとコマのリンクに自動で分けます。';
+  $('#uHint').textContent = p ? `デジタルコレクション pid ${p.pid}` : 'コマのURLを貼っても、書籍のURLに直して入れます。';
 }
 const titleTried = new Set();
 async function fetchTitle(pid) {
@@ -311,12 +311,7 @@ function addFtag() {
 $('#tagIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addFtag(); } });
 $('#form').elements.u.addEventListener('input', () => {
   const p = parse(F().u.value);
-  if (p && p.koma) {   // コマのURLが貼られたら、コマの行へ移して書籍のリンクにする
-    const empty = [...document.querySelectorAll('#komas .krow')].find(r => !r.querySelector('.kurl').value);
-    const row = empty || komaRow();
-    row.querySelector('.kurl').value = F().u.value; row.querySelector('.kurl').dispatchEvent(new Event('input'));
-    F().u.value = bookUrl(p.pid);
-  }
+  if (p && p.koma) F().u.value = bookUrl(p.pid);   // コマのURLは書籍のURLに直す（コマのリンクは作らない）
   showUHint(); if (p) fetchTitle(p.pid);
 });
 $('#form').addEventListener('submit', e => {

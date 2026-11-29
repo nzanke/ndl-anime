@@ -107,3 +107,31 @@ ul.koma { margin-top:4px; }
 .tg:hover { text-decoration:underline; }
 @media (prefers-color-scheme: dark) { .tg { color:oklch(0.85 0.08 var(--h)); background:oklch(0.28 0.04 var(--h)); } }
 @media (max-width:699px) { .tg { font-size:10px; padding:0 5px; } }
+/* 閲覧ページの一覧：年・著者・タイトル・公開・タグを列でそろえる（各行は subgrid で共通の列に乗る） */
+#list.grid { display:grid; grid-template-columns:auto fit-content(13em) minmax(0,1fr) auto auto; column-gap:12px; }
+#list.grid > li { grid-column:1 / -1; }
+#list.grid > li.r, #list.grid > li.hd { display:grid; grid-template-columns:subgrid; align-items:baseline; }
+#list.grid > li.r { padding:6px 0; }
+#list.grid > li.hd { font-size:11px; color:var(--muted); padding:0 0 4px; border-bottom:2px solid var(--fg); }
+.c-y { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.c-w { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.c-t { display:flex; gap:8px; align-items:baseline; min-width:0; white-space:nowrap; }
+.c-t .t { font-weight:700; color:var(--fg); text-decoration:none; overflow:hidden; text-overflow:ellipsis; min-width:3em; }
+.c-t .t:hover { color:var(--accent); text-decoration:underline; }
+.c-t .ol { font-size:12px; color:var(--muted); flex:0 0 auto; }
+.c-a .cat { margin-left:0; }
+.c-g { display:flex; gap:4px; white-space:nowrap; }
+#list.grid ul.koma { grid-column:3 / -1; }
+#list.grid > li.empty { display:block; }
+/* スマホ：1行目に 年・著者・公開・タグ、2行目にタイトル */
+@media (max-width:699px) {
+  #list.grid { display:block; }
+  #list.grid > li.hd { display:none; }
+  #list.grid > li.r { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:6px; row-gap:1px; }
+  .c-y, .c-w { font-size:11px; }
+  .c-w { max-width:14em; }
+  .c-t { order:5; flex-basis:100%; white-space:normal; flex-wrap:wrap; }
+  .c-t .t { white-space:normal; font-size:14px; }
+  .c-g { flex-wrap:wrap; }
+  #list.grid ul.koma { order:6; flex-basis:100%; }
+}

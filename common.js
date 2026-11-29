@@ -24,7 +24,13 @@ window.NDLA = (() => {
     if (m) return { pid: m[1], vol: m[2] ? 1 : null, koma: m[2] ? +m[2] : null };
     return null;
   }
+  // 古い形式（カテゴリ k・小分類 g）のデータもタグとして読む
+  const fix = x => {
+    const tags = [...new Set([...(x.tags || []), x.k, x.g].filter(Boolean))];
+    delete x.k; delete x.g; if (tags.length) x.tags = tags; else delete x.tags;
+    return x;
+  };
   const bookUrl = pid => `https://dl.ndl.go.jp/pid/${pid}`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return { ACC, hue, tagsOf, parse, bookUrl, esc };
+  return { ACC, hue, tagsOf, parse, bookUrl, esc, fix };
 })();
