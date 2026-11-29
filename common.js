@@ -1,10 +1,15 @@
 // 閲覧ページと編集ページで共通の決まりごと
 window.NDLA = (() => {
-  const KINDS = ['デジタル資料', '調べ方案内', 'データベース・サービス', 'コレクション', '参考図書'];
-  const HUES = { 'デジタル資料':200, '調べ方案内':150, 'データベース・サービス':250, 'コレクション':300, '参考図書':25 };
-  const ACC = { net:['ネットで見られる',190], login:['登録すれば自宅で',70], visit:['来館・遠隔複写',345], mixed:['資料により異なる',110] };
-  const hue = k => k in HUES ? HUES[k] : [...k].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 0);
-  const kindsOf = data => KINDS.concat([...new Set(data.map(x => x.k))].filter(k => !KINDS.includes(k)));
+  // 公開範囲（デジタルコレクションの3区分＋資料により異なる）
+  const ACC = { net:['インターネット公開',190], login:['個人送信',70], visit:['館内限定',345], mixed:['資料により異なる',110] };
+  // カテゴリの色は名前から決める（同じ名前ならいつも同じ色）
+  const hue = k => [...String(k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 0);
+  // カテゴリの並び：categories.json の順。そこにない名前は後ろに足す
+  const kindsOf = (data, cats) => {
+    const out = (cats || []).slice();
+    data.forEach(x => { if (x.k && !out.includes(x.k)) out.push(x.k); });
+    return out;
+  };
   // デジタルコレクションのURLを読む
   //   https://dl.ndl.go.jp/pid/1234567          … 書籍単位
   //   https://dl.ndl.go.jp/pid/1234567/1/45     … コマ単位（45コマ目）
@@ -19,5 +24,5 @@ window.NDLA = (() => {
   }
   const bookUrl = pid => `https://dl.ndl.go.jp/pid/${pid}`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return { KINDS, HUES, ACC, hue, kindsOf, parse, bookUrl, esc };
+  return { ACC, hue, kindsOf, parse, bookUrl, esc };
 })();

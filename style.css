@@ -65,3 +65,15 @@ ul.koma a:hover { color:var(--accent); text-decoration:underline; }
 .kn { display:inline-block; min-width:52px; font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent); }
 .kn small { font-size:10px; font-weight:400; color:var(--muted); margin-left:1px; }
 .pg { font-size:11px; color:var(--muted); }
+/* 1行表示（書名＋著者・発行年＋公開範囲） */
+.list li.r { padding:7px 0; }
+.line { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:8px; row-gap:2px; }
+.line .t { font-weight:700; color:var(--fg); text-decoration:none; }
+.line .t:hover { color:var(--accent); text-decoration:underline; }
+.line .sub { font-size:12px; color:var(--muted); }
+.line .cat { margin-left:0; }
+.line .ol { font-size:12px; color:var(--muted); }
+.line .ol:hover { color:var(--accent); }
+ul.koma { margin-top:4px; }
+/* PCでは全体を80％に縮めて一覧性を上げる（スマホはそのまま） */
+@media (min-width:700px) { body { zoom:.8; } .wrap { max-width:1080px; } }

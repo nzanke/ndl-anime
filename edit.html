@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261127-2">
+<link rel="stylesheet" href="style.css?v=20261129-1">
 <style>
   .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
   .btn { font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; display:inline-flex; gap:5px; align-items:center; }
@@ -56,14 +56,18 @@
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 <div class="wrap">
   <nav class="nav"><a href="index.html">資料を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html" class="on">編集</a></nav>
   <h1>リンクの編集</h1>
-  <p class="lead">資料の追加・編集・削除ができます。デジタルコレクションの資料には、書籍単位のリンクとコマ単位のリンクを付けられます。</p>
+  <p class="lead">資料の追加・編集・削除ができます。資料には書籍単位のリンクとコマ単位のリンクを付けられます。カテゴリは「カテゴリ」から追加・並べ替えできます。</p>
   <div class="tools">
     <button class="btn p" data-act="add"><svg class="i"><use href="#i-plus"/></svg>資料を追加</button>
+    <button class="btn" data-act="cats"><svg class="i"><use href="#i-list"/></svg>カテゴリ</button>
     <button class="btn" data-act="token"><svg class="i"><use href="#i-key"/></svg>保存の設定</button>
     <span id="status"></span>
   </div>
@@ -84,12 +88,12 @@
     <label>出版者・提供元<input type="text" name="p"></label>
     <label>出版年<input type="text" name="y" inputmode="numeric" placeholder="1978"></label>
     <label>請求記号<input type="text" name="n" placeholder="KD745-3"></label>
-    <label>種類<select name="k" id="kSel"></select></label>
+    <label>カテゴリ（必須）<input type="text" name="k" id="kSel" list="kList" required placeholder="一覧から選ぶか、新しく書く"><datalist id="kList"></datalist></label>
     <label>小分類<input type="text" name="g" list="gList" placeholder="例：アニメ雑誌、通史"><datalist id="gList"></datalist></label>
-    <label class="w">使い方<select name="a">
-      <option value="net">ネットで見られる（インターネット公開）</option>
-      <option value="login">登録すれば自宅で（個人送信）</option>
-      <option value="visit">来館・遠隔複写（館内限定）</option>
+    <label class="w">公開範囲<select name="a">
+      <option value="net">インターネット公開</option>
+      <option value="login">個人送信</option>
+      <option value="visit">館内限定</option>
       <option value="mixed">資料により異なる</option></select></label>
     <label class="w">紹介<textarea name="d" placeholder="どんな資料か、何が調べられるか"></textarea></label>
     <fieldset><legend>コマ単位のリンク</legend>
@@ -105,6 +109,14 @@
   <div class="btns"><button type="button" class="btn" data-act="cancel">やめる</button><button type="submit" class="btn p" value="ok">保存</button></div>
 </form></dialog>
 
+<dialog id="catDlg"><div class="dlg">
+  <h2>カテゴリ</h2>
+  <p class="hint">並び順は閲覧ページのボタンと一覧の順になります。名前を変えると、そのカテゴリの資料もまとめて変わります。資料のあるカテゴリは消せません。</p>
+  <ul class="list" id="catList"></ul>
+  <div class="krow" style="grid-template-columns:1fr auto"><input type="text" id="catNew" placeholder="新しいカテゴリ名"><button class="btn p" data-act="catAdd">追加</button></div>
+  <div class="btns"><button class="btn" data-act="catClose">閉じる</button></div>
+</div></dialog>
+
 <dialog id="tokenDlg"><div class="dlg tok">
   <h2>保存の設定</h2>
   <ol>
@@ -119,36 +131,39 @@
 
 <div id="toast" hidden><span id="toastMsg"></span><button data-act="undo">元に戻す</button></div>
 
-<script src="common.js?v=20261127-2"></script>
+<script src="common.js?v=20261129-1"></script>
 <script>
 'use strict';
-const { KINDS, ACC, hue, kindsOf, parse, bookUrl, esc } = NDLA;
+const { ACC, hue, kindsOf, parse, bookUrl, esc } = NDLA;
 const $ = s => document.querySelector(s);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const OWNER = (location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '') || 'nzanke';
 const REPO = (location.hostname.endsWith('.github.io') && location.pathname.split('/')[1]) || 'ndl-anime';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
-const PATH = 'data/links.json';
+const PL = 'data/links.json', PC = 'data/categories.json';
 const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const norm = s => (s || '').normalize('NFKC').toLowerCase();
 const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 let CFG = LS.get('ndla-cfg', { token: '' });
-let pending = LS.get('ndla-pending', null);   // 未保存の links.json（文字列）
-let data = [], kind = '', editing = null, undoStack = [], syncTimer, syncing = false;
+try { localStorage.removeItem('ndla-pending'); } catch (e) {}   // 旧形式の未保存データは使わない
+let pending = LS.get('ndla-pend2', {});   // 未保存のファイル {パス: 中身}
+let data = [], cats = [], kind = '', editing = null, undoStack = [], syncTimer, syncing = false;
 
 /* ---------- 読み込み・保存 ---------- */
-async function load() {
-  if (pending) { data = JSON.parse(pending); return; }
+async function getFile(path) {
+  if (path in pending) return JSON.parse(pending[path]);
   let r;
-  if (CFG.token) r = await fetch(`${API}/contents/${PATH}?t=${Date.now()}`, { headers: { Authorization: 'Bearer ' + CFG.token, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
-  if (!r || !r.ok) r = await fetch(PATH + '?t=' + Date.now(), { cache: 'no-store' });
-  data = await r.json();
+  if (CFG.token) r = await fetch(`${API}/contents/${path}?t=${Date.now()}`, { headers: { Authorization: 'Bearer ' + CFG.token, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }).catch(() => null);
+  if (!r || !r.ok) r = await fetch(path + '?t=' + Date.now(), { cache: 'no-store' });
+  return r.ok ? r.json() : [];
 }
-function commit() {
-  pending = JSON.stringify(data, null, 1);
-  LS.set('ndla-pending', pending);
+async function load() { [data, cats] = await Promise.all([getFile(PL), getFile(PC)]); }
+function commit(withCats) {
+  pending[PL] = JSON.stringify(data, null, 1);
+  if (withCats) pending[PC] = JSON.stringify(cats, null, 1);
+  LS.set('ndla-pend2', pending);
   setStatus(); clearTimeout(syncTimer);
   if (CFG.token) syncTimer = setTimeout(sync, 1200);
   draw();
@@ -159,33 +174,36 @@ async function gh(method, path, body) {
   return r.json();
 }
 async function sync() {
-  if (!pending || !CFG.token) { setStatus(); return; }
+  const snap = { ...pending };
+  if (!Object.keys(snap).length || !CFG.token) { setStatus(); return; }
   if (syncing) { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1200); return; }
-  const snap = pending; syncing = true; setStatus('保存中…');
+  syncing = true; setStatus('保存中…');
   try {
     const ref = await gh('GET', '/git/ref/heads/main');
     const base = await gh('GET', '/git/commits/' + ref.object.sha);
-    const tree = await gh('POST', '/git/trees', { base_tree: base.tree.sha, tree: [{ path: PATH, mode: '100644', type: 'blob', content: snap + '\n' }] });
+    const tree = await gh('POST', '/git/trees', { base_tree: base.tree.sha,
+      tree: Object.entries(snap).map(([path, c]) => ({ path, mode: '100644', type: 'blob', content: c + '\n' })) });
     const cm = await gh('POST', '/git/commits', { message: 'ページ上の編集を保存', tree: tree.sha, parents: [ref.object.sha] });
     await gh('PATCH', '/git/refs/heads/main', { sha: cm.sha });
-    if (pending === snap) { pending = null; localStorage.removeItem('ndla-pending'); }
+    for (const [p, c] of Object.entries(snap)) if (pending[p] === c) delete pending[p];
+    LS.set('ndla-pend2', pending);
     syncing = false; setStatus();
-    if (pending) sync();
+    if (Object.keys(pending).length) sync();
   } catch (e) { syncing = false; setStatus('保存失敗：' + e.message, true); console.error(e); }
 }
 function setStatus(msg, ng) {
-  const s = $('#status');
-  s.classList.toggle('ng', !!ng || (!CFG.token && !!pending));
-  if (!msg) msg = !CFG.token ? (pending ? '未保存（保存の設定が必要）' : '保存未設定') : (pending ? '保存待ち' : '保存済み');
+  const s = $('#status'), n = Object.keys(pending).length;
+  s.classList.toggle('ng', !!ng || (!CFG.token && n > 0));
+  if (!msg) msg = !CFG.token ? (n ? '未保存（保存の設定が必要）' : '保存未設定') : (n ? '保存待ち' : '保存済み');
   s.title = ng ? msg : '';
-  s.innerHTML = ic(pending ? 'cloud' : 'check') + esc(ng ? '保存失敗' : msg);
+  s.innerHTML = ic(n ? 'cloud' : 'check') + esc(ng ? '保存失敗' : msg);
 }
 
 /* ---------- 一覧 ---------- */
 function drawKinds() {
   const chip = (lb, v, n) => `<button class="chip${v === kind ? ' on' : ''}" data-k="${esc(v)}">${esc(lb)}<small>${n}</small></button>`;
   $('#kinds').innerHTML = chip('すべて', '', data.length) +
-    kindsOf(data).map(k => chip(k, k, data.filter(x => x.k === k).length)).join('');
+    kindsOf(data, cats).map(k => chip(k, k, data.filter(x => x.k === k).length)).join('');
 }
 function draw() {
   drawKinds();
@@ -194,21 +212,32 @@ function draw() {
     terms.every(t => norm([x.t, x.w, x.p, x.y, x.n, x.g, x.k, x.d, ...(x.km || []).map(m => m.h)].join(' ')).includes(t)));
   $('#count').textContent = `${res.length} 件 / 全 ${data.length} 件`;
   let html = '';
-  kindsOf(data).forEach(k => {
+  kindsOf(data, cats).forEach(k => {
     const rs = res.filter(x => x.k === k); if (!rs.length) return;
     html += `<li class="ug"><span class="cat" style="--h:${hue(k)};margin-left:0">${esc(k)}</span> ${rs.length}件</li>`;
     html += rs.map(x => {
       const nk = (x.km || []).length, a = ACC[x.a] || ACC.visit;
-      return `<li><div class="erow"><div class="body">
-        <div class="t">${esc(x.t)}<span class="cat" style="--h:${a[1]}">${a[0]}</span></div>
-        <div class="meta">${[x.g, x.w, x.p, x.y].filter(Boolean).map(esc).join('／')}${x.n ? '　' + esc(x.n) : ''}</div>
-        ${nk ? `<div class="km">コマ単位のリンク ${nk}件：${(x.km).map(m => esc((parse(m.u) || {}).koma ?? '?') + 'コマ' + (m.h ? ' ' + esc(m.h) : '')).join('、')}</div>` : ''}
-      </div>
+      return `<li class="r"><div class="erow"><div class="body"><div class="line">
+        <span class="t">${esc(x.t)}</span><span class="sub">${[x.g, x.w, x.y].filter(Boolean).map(esc).join('　')}</span>
+        <span class="cat" style="--h:${a[1]}">${a[0]}</span>${nk ? `<span class="sub">コマ${nk}件</span>` : ''}</div></div>
       <button class="ib" data-act="edit" data-id="${esc(x.id)}" title="編集">${ic('pen')}</button>
       <button class="ib" data-act="del" data-id="${esc(x.id)}" title="削除">${ic('del')}</button></div></li>`;
     }).join('');
   });
   $('#list').innerHTML = html || '<li class="empty">該当する資料がありません。</li>';
+}
+
+/* ---------- カテゴリの編集 ---------- */
+function drawCats() {
+  cats = kindsOf(data, cats);
+  $('#catList').innerHTML = cats.map((c, i) => {
+    const n = data.filter(x => x.k === c).length;
+    return `<li class="r"><div class="erow"><div class="body"><div class="line"><span class="cat" style="--h:${hue(c)};margin-left:0">${esc(c)}</span><span class="sub">${n}件</span></div></div>
+      <button class="ib" data-act="catUp" data-i="${i}" title="上へ"${i ? '' : ' disabled'}>${ic('up')}</button>
+      <button class="ib" data-act="catDown" data-i="${i}" title="下へ"${i < cats.length - 1 ? '' : ' disabled'}>${ic('down')}</button>
+      <button class="ib" data-act="catRen" data-i="${i}" title="名前を変える">${ic('pen')}</button>
+      <button class="ib" data-act="catDel" data-i="${i}" title="消す"${n ? ' disabled' : ''}>${ic('del')}</button></div></li>`;
+  }).join('') || '<li class="empty">まだカテゴリがありません。</li>';
 }
 
 /* ---------- 入力フォーム ---------- */
@@ -262,8 +291,8 @@ function openForm(x) {
   editing = x ? x.id : null;
   $('#dlgTitle').textContent = x ? '資料を編集' : '資料を追加';
   $('#form').reset(); $('#komas').innerHTML = ''; $('#others').innerHTML = '';
-  $('#kSel').innerHTML = kindsOf(data).map(k => `<option>${esc(k)}</option>`).join('');
-  const v = x || { k: kind || 'デジタル資料', a: 'login' };
+  $('#kList').innerHTML = kindsOf(data, cats).map(k => `<option value="${esc(k)}">`).join('');
+  const v = x || { k: kind || '', a: 'login' };
   ['u', 't', 'w', 'p', 'y', 'n', 'g', 'd'].forEach(k => F()[k].value = v[k] || '');
   F().k.value = v.k; F().a.value = v.a || 'visit';
   fillGroups();
@@ -275,7 +304,7 @@ function openForm(x) {
 function fillGroups() {
   $('#gList').innerHTML = [...new Set(data.filter(x => x.k === F().k.value).map(x => x.g).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('');
 }
-$('#kSel').addEventListener('change', fillGroups);
+$('#kSel').addEventListener('input', fillGroups);
 $('#form').elements.u.addEventListener('input', () => {
   const p = parse(F().u.value);
   if (p && p.koma) {   // コマのURLが貼られたら、コマの行へ移して書籍のリンクにする
@@ -302,7 +331,8 @@ $('#form').addEventListener('submit', e => {
   if (!o.u) { alert('書籍単位のリンクか、コマ単位のリンクを1つ以上入れてください。'); return; }
   if (editing) { const i = data.findIndex(x => x.id === editing); undoStack.push(['edit', i, data[i]]); data[i] = Object.assign({ id: editing }, o); toast('変更しました'); }
   else { data.unshift(Object.assign({ id: uid() }, o)); undoStack.push(['add', data[0].id]); toast('追加しました'); }
-  $('#dlg').close(); commit();
+  const isNew = !cats.includes(o.k); if (isNew) cats.push(o.k);
+  $('#dlg').close(); commit(isNew);
 });
 
 /* ---------- ボタン ---------- */
@@ -323,6 +353,14 @@ document.addEventListener('click', e => {
       else if (u[0] === 'add') data = data.filter(x => x.id !== u[1]);
       $('#toast').hidden = !undoStack.length; commit(); break;
     }
+    case 'cats': drawCats(); $('#catDlg').showModal(); break;
+    case 'catClose': $('#catDlg').close(); break;
+    case 'catAdd': { const v = $('#catNew').value.trim(); if (v && !cats.includes(v)) { cats.push(v); commit(true); } $('#catNew').value = ''; drawCats(); break; }
+    case 'catUp': case 'catDown': { const i = +b.dataset.i, j = i + (b.dataset.act === 'catUp' ? -1 : 1); [cats[i], cats[j]] = [cats[j], cats[i]]; commit(true); drawCats(); break; }
+    case 'catRen': { const i = +b.dataset.i, old = cats[i], v = (prompt('新しいカテゴリ名', old) || '').trim();
+      if (!v || v === old) break; if (cats.includes(v)) { alert('同じ名前のカテゴリがあります。'); break; }
+      cats[i] = v; data.forEach(x => { if (x.k === old) x.k = v; }); if (kind === old) kind = v; commit(true); drawCats(); break; }
+    case 'catDel': { const i = +b.dataset.i; if (data.some(x => x.k === cats[i])) break; cats.splice(i, 1); commit(true); drawCats(); break; }
     case 'addKoma': komaRow(); break;
     case 'addOther': otherRow(); break;
     case 'rmRow': b.closest('.krow').remove(); break;
@@ -330,12 +368,12 @@ document.addEventListener('click', e => {
     case 'token': $('#tokenIn').value = CFG.token; $('#tokenDlg').showModal(); break;
     case 'tokenClose': $('#tokenDlg').close(); break;
     case 'tokenClear': CFG.token = ''; LS.set('ndla-cfg', CFG); $('#tokenIn').value = ''; setStatus(); break;
-    case 'tokenSave': CFG.token = $('#tokenIn').value.trim(); LS.set('ndla-cfg', CFG); $('#tokenDlg').close(); setStatus(); if (pending) sync(); break;
+    case 'tokenSave': CFG.token = $('#tokenIn').value.trim(); LS.set('ndla-cfg', CFG); $('#tokenDlg').close(); setStatus(); if (Object.keys(pending).length) sync(); break;
   }
 });
 $('#q').addEventListener('input', draw);
 
-load().then(() => { draw(); setStatus(); if (pending && CFG.token) sync(); })
+load().then(() => { draw(); setStatus(); if (Object.keys(pending).length && CFG.token) sync(); })
   .catch(e => { $('#count').textContent = '読み込みに失敗しました：' + e.message; });
 </script>
 </body>
