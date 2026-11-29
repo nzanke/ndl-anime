@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261129-4">
+<link rel="stylesheet" href="style.css?v=20261129-5">
 </head>
 <body>
 <div class="wrap">
@@ -24,10 +24,11 @@
     <label for="acc">公開範囲</label>
     <select id="acc">
       <option value="">すべて</option>
-      <option value="net">インターネット公開</option>
-      <option value="login">個人送信</option>
-      <option value="visit">館内限定</option>
-      <option value="mixed">資料により異なる</option>
+      <option value="net">全員（インターネット公開）</option>
+      <option value="login">個送（個人送信）</option>
+      <option value="visit">館内（館内限定）</option>
+      <option value="ext">外部（NDL以外のサイト）</option>
+      <option value="mixed">混在（資料により異なる）</option>
     </select>
   </div>
 
@@ -37,7 +38,7 @@
   <footer class="foot">利用条件は変わることがあるので、リンク先で最新の情報をご確認ください。誤りのご指摘などは X（<a href="https://x.com/bg75gf" target="_blank" rel="noopener">@bg75gf</a>）までご連絡ください。</footer>
 </div>
 
-<script src="common.js?v=20261129-1"></script>
+<script src="common.js?v=20261129-2"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id);
@@ -94,7 +95,7 @@
     return `<li class="r"><div class="line">
       <a class="t" href="${esc(x.u)}" target="_blank" rel="noopener"title="${esc(x.t + (x.d ? '\n' + x.d : ''))}">${hl(x.t)}</a>
       ${sub ? `<span class="sub">${sub}</span>` : ''}
-      <span class="cat" style="--h:${a[1]}">${a[0]}</span>${others}
+      <span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span>${others}
     </div>${km ? `<ul class="koma">${km}</ul>` : ''}</li>`;
   }
 
