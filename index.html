@@ -9,17 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261129-5">
+<link rel="stylesheet" href="style.css?v=20261130-1">
 </head>
 <body>
 <div class="wrap">
   <nav class="nav"><a href="index.html" class="on">資料を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html" style="margin-left:auto">編集</a></nav>
   <h1>国会図書館 アニメ資料ガイド</h1>
-  <p class="lead">国立国会図書館デジタルコレクションなどで読めるアニメ関連資料への案内です。検索欄とカテゴリで絞り込めます。</p>
+  <p class="lead">国立国会図書館デジタルコレクションなどで読めるアニメ関連資料への案内です。検索欄とタグで絞り込めます（タグは複数選べます）。</p>
 
   <input type="search" id="q" placeholder="書名・著者・見出し・キーワードで検索">
   <div class="chips" id="kinds"></div>
-  <div class="chips sub" id="groups" hidden></div>
   <div class="opts">
     <label for="acc">公開範囲</label>
     <select id="acc">
@@ -30,6 +29,12 @@
       <option value="ext">外部（NDL以外のサイト）</option>
       <option value="mixed">混在（資料により異なる）</option>
     </select>
+    <label for="sort" style="margin-left:8px">並び順</label>
+    <select id="sort">
+      <option value="desc">年代：新しい順</option>
+      <option value="asc">年代：古い順</option>
+      <option value="add">追加した順</option>
+    </select>
   </div>
 
   <p class="count" id="count"></p>
@@ -38,39 +43,38 @@
   <footer class="foot">利用条件は変わることがあるので、リンク先で最新の情報をご確認ください。誤りのご指摘などは X（<a href="https://x.com/bg75gf" target="_blank" rel="noopener">@bg75gf</a>）までご連絡ください。</footer>
 </div>
 
-<script src="common.js?v=20261129-3"></script>
+<script src="common.js?v=20261130-1"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id);
-  const { ACC, hue, kindsOf, parse, esc } = NDLA;
-  let data = [], cats = [];
+  const { ACC, hue, tagsOf, parse, esc } = NDLA;
+  let data = [], order = [];
   try {
-    [data, cats] = await Promise.all(['data/links.json', 'data/categories.json']
+    [data, order] = await Promise.all(['data/links.json', 'data/tags.json']
       .map(p => fetch(p, { cache: 'no-cache' }).then(r => r.ok ? r.json() : [])));
   } catch (e) { $('count').textContent = '資料データを読み込めませんでした。'; return; }
   const norm = s => (s || '').normalize('NFKC').toLowerCase();
-  data.forEach(x => { x._s = norm([x.t, x.w, x.p, x.y, x.n, x.g, x.k, x.d, ...(x.km || []).map(m => m.h)].join(' ')); });
-  const KINDS = kindsOf(data, cats).filter(k => data.some(x => x.k === k));
+  data.forEach((x, i) => { x._i = i; x._y = +((/\d{4}/.exec(x.y || '') || [])[0]) || null; x.tags = x.tags || []; x._s = norm([x.t, x.w, x.p, x.y, x.n, x.d, ...x.tags, ...(x.km || []).map(m => m.h)].join(' ')); });
+  const NONE = '\u0000none';
+  const TAGS = tagsOf(data, order).filter(t => data.some(x => x.tags.includes(t)));
+  const hasNone = data.some(x => !x.tags.length);
 
-  let kind = '', group = '';
-  const chip = (label, val, cur, n) =>
-    `<button class="chip${val === cur ? ' on' : ''}" data-v="${esc(val)}">${esc(label)}<small>${n}</small></button>`;
-  function drawKinds() {
-    $('kinds').innerHTML = chip('すべて', '', kind, data.length) +
-      KINDS.map(k => chip(k, k, kind, data.filter(x => x.k === k).length)).join('');
-    const gs = kind ? [...new Set(data.filter(x => x.k === kind).map(x => x.g).filter(Boolean))] : [];
-    $('groups').hidden = !gs.length;
-    $('groups').innerHTML = !gs.length ? '' :
-      chip('すべて', '', group, data.filter(x => x.k === kind).length) +
-      gs.map(g => chip(g, g, group, data.filter(x => x.k === kind && x.g === g).length)).join('');
+  let sel = [];   // 選んだタグ（すべてを含む資料に絞る）
+  const match = (x, t) => t === NONE ? !x.tags.length : x.tags.includes(t);
+  function drawTags() {
+    const base = data.filter(x => sel.every(t => match(x, t)));
+    const chip = (label, v) => {
+      const on = sel.includes(v), n = on ? base.length : base.filter(x => match(x, v)).length;
+      return (on || n) ? `<button class="chip${on ? ' on' : ''}" data-v="${esc(v)}">${esc(label)}<small>${n}</small></button>` : '';
+    };
+    $('kinds').innerHTML = `<button class="chip${sel.length ? '' : ' on'}" data-v="">すべて<small>${data.length}</small></button>` +
+      TAGS.map(t => chip(t, t)).join('') + (hasNone ? chip('タグなし', NONE) : '');
   }
   $('kinds').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
-    kind = b.dataset.v; group = ''; drawKinds(); search();
-  });
-  $('groups').addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    group = b.dataset.v; drawKinds(); search();
+    const v = b.dataset.v;
+    sel = !v ? [] : sel.includes(v) ? sel.filter(t => t !== v) : sel.concat(v);
+    drawTags(); search();
   });
 
   let terms = [];
@@ -83,43 +87,45 @@
     return h;
   };
 
-  // 1行：書名・著者・発行年・公開範囲（紹介文は書名にマウスを重ねると出る）
+  // 1行：書名・著者・発行年・公開範囲・タグ（紹介文は書名にマウスを重ねると出る）
   function row(x) {
     const a = ACC[x.a] || ACC.visit;
     const sub = [x.w, x.y].filter(Boolean).map(hl).join('　');
     const others = (x.l || []).map(([lb, u]) => `<a class="ol" href="${esc(u)}" target="_blank" rel="noopener">${esc(lb)}↗</a>`).join('');
+    const tags = x.tags.map(t => `<button class="tg" data-v="${esc(t)}" style="--h:${hue(t)}">${hl(t)}</button>`).join('');
     const km = (x.km || []).map(m => {
       const q = parse(m.u) || {};
       return `<li><a href="${esc(m.u)}" target="_blank" rel="noopener"><span class="kn">${q.koma ?? '—'}<small>コマ</small></span>${m.h ? hl(m.h) : '（見出しなし）'}</a>${m.pg ? `<span class="pg">p.${esc(m.pg)}</span>` : ''}</li>`;
     }).join('');
     return `<li class="r"><div class="line">
-      <a class="t" href="${esc(x.u)}" target="_blank" rel="noopener"title="${esc(x.t + (x.d ? '\n' + x.d : ''))}">${hl(x.t)}</a>
+      <a class="t" href="${esc(x.u)}" target="_blank" rel="noopener" title="${esc(x.t + (x.d ? '\n' + x.d : ''))}">${hl(x.t)}</a>
       ${sub ? `<span class="sub">${sub}</span>` : ''}
-      <span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span>${others}
+      <span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span>${tags}${others}
     </div>${km ? `<ul class="koma">${km}</ul>` : ''}</li>`;
   }
+  // 行のタグを押すと、そのタグで絞り込む
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    if (!sel.includes(b.dataset.v)) sel = sel.concat(b.dataset.v);
+    drawTags(); search(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   function search() {
     terms = norm($('q').value).split(/\s+/).filter(Boolean);
     const acc = $('acc').value;
-    const res = data.filter(x =>
-      (!kind || x.k === kind) && (!group || x.g === group) && (!acc || x.a === acc) &&
-      terms.every(t => x._s.includes(t)));
+    const res = data.filter(x => sel.every(t => match(x, t)) && (!acc || x.a === acc) && terms.every(t => x._s.includes(t)));
+    const so = $('sort').value;   // 年のない資料はどちらの並びでも最後に
+    if (so !== 'add') res.sort((a, b) => (a._y == null) - (b._y == null) || (so === 'asc' ? a._y - b._y : b._y - a._y) || a._i - b._i);
     $('count').textContent = `${res.length} 件 / 全 ${data.length} 件`;
-    if (!res.length) { $('list').innerHTML = '<li class="empty">見つかりませんでした。言葉を短くするか、カテゴリを「すべて」に戻してください。</li>'; return; }
-    let html = '';
-    KINDS.forEach(k => {
-      const rs = res.filter(x => x.k === k);
-      if (!rs.length) return;
-      html += `<li class="ug"><span class="cat" style="--h:${hue(k)};margin-left:0">${esc(k)}</span> ${rs.length}件</li>` + rs.map(row).join('');
-    });
-    $('list').innerHTML = html;
+    $('list').innerHTML = res.length ? res.map(row).join('') :
+      '<li class="empty">見つかりませんでした。言葉を短くするか、タグの選択を減らしてください。</li>';
   }
 
   let timer;
   $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 120); });
   $('acc').addEventListener('change', search);
-  drawKinds(); search();
+  $('sort').addEventListener('change', search);
+  drawTags(); search();
 })();
 </script>
 <script data-goatcounter="https://nzanke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

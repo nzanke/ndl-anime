@@ -4,12 +4,12 @@ window.NDLA = (() => {
   // [バッジの2文字, 色相, 正式な名前]
   const ACC = { net:['全員',190,'インターネット公開（だれでも読める）'], login:['送信',70,'送信サービス（個人送信・図書館送信で読める）'],
                 visit:['館内',345,'国立国会図書館内限定'], ext:['外部',260,'国立国会図書館以外のサイト'], mixed:['混在',110,'公開範囲が資料により異なる'] };
-  // カテゴリの色は名前から決める（同じ名前ならいつも同じ色）
+  // タグの色は名前から決める（同じ名前ならいつも同じ色）
   const hue = k => [...String(k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 0);
-  // カテゴリの並び：categories.json の順。そこにない名前は後ろに足す
-  const kindsOf = (data, cats) => {
-    const out = (cats || []).slice();
-    data.forEach(x => { if (x.k && !out.includes(x.k)) out.push(x.k); });
+  // タグの並び：tags.json の順。そこにないタグは後ろに足す
+  const tagsOf = (data, order) => {
+    const out = (order || []).slice();
+    data.forEach(x => (x.tags || []).forEach(t => { if (!out.includes(t)) out.push(t); }));
     return out;
   };
   // デジタルコレクションのURLを読む
@@ -26,5 +26,5 @@ window.NDLA = (() => {
   }
   const bookUrl = pid => `https://dl.ndl.go.jp/pid/${pid}`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return { ACC, hue, kindsOf, parse, bookUrl, esc };
+  return { ACC, hue, tagsOf, parse, bookUrl, esc };
 })();

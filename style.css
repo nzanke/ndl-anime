@@ -101,3 +101,9 @@ ul.koma { margin-top:4px; }
   .cat { font-size:10px; padding:0 6px; }
   ul.koma li { font-size:12px; }
 }
+/* 行の中のタグ（押すとそのタグで絞り込む） */
+.tg { --h:260; font:inherit; font-size:11px; padding:0 7px; border-radius:4px; border:0; cursor:pointer; white-space:nowrap;
+      color:oklch(0.46 0.10 var(--h)); background:oklch(0.965 0.02 var(--h)); }
+.tg:hover { text-decoration:underline; }
+@media (prefers-color-scheme: dark) { .tg { color:oklch(0.85 0.08 var(--h)); background:oklch(0.28 0.04 var(--h)); } }
+@media (max-width:699px) { .tg { font-size:10px; padding:0 5px; } }
