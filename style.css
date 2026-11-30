@@ -76,7 +76,7 @@ ul.koma a:hover { color:var(--accent); text-decoration:underline; }
 .line .ol:hover { color:var(--accent); }
 ul.koma { margin-top:4px; }
 /* PCでは全体を80％に縮めて一覧性を上げる（スマホはそのまま） */
-@media (min-width:700px) { body { zoom:.64; } .wrap { max-width:1300px; } }
+@media (min-width:700px) { .wrap { max-width:1080px; } }
 /* 必ず1行：折り返さず、入りきらない書名は末尾を「…」で省く */
 .line { flex-wrap:nowrap; white-space:nowrap; overflow:hidden; }
 .line > * { flex:0 0 auto; }
