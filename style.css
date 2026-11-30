@@ -76,7 +76,7 @@ ul.koma a:hover { color:var(--accent); text-decoration:underline; }
 .line .ol:hover { color:var(--accent); }
 ul.koma { margin-top:4px; }
 /* PCでは全体を80％に縮めて一覧性を上げる（スマホはそのまま） */
-@media (min-width:700px) { .wrap { max-width:1080px; } }
+@media (min-width:700px) { .wrap { max-width:860px; } }
 /* 必ず1行：折り返さず、入りきらない書名は末尾を「…」で省く */
 .line { flex-wrap:nowrap; white-space:nowrap; overflow:hidden; }
 .line > * { flex:0 0 auto; }
@@ -135,3 +135,9 @@ ul.koma { margin-top:4px; }
   .c-g { flex-wrap:wrap; }
   #list.grid ul.koma { order:6; flex-basis:100%; }
 }
+/* PCでもタイトル・著者は列の中で折り返す（列のそろいは保つ） */
+#list.grid { grid-template-columns:auto fit-content(10em) minmax(0,1fr) auto auto; }
+.c-w { white-space:normal; overflow:visible; }
+.c-t { white-space:normal; flex-wrap:wrap; }
+.c-t .t { overflow:visible; min-width:0; }
+.c-g { flex-wrap:wrap; }
