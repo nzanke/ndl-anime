@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '23 * * * *'   # 制限で止まった分を1時間ごとに再開
   workflow_dispatch:
+    inputs:
+      test_pid:
+        description: '試しに読むだけの pid（データは変えない）'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -16,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: 試しに読む（test_pid を指定したときだけ）
+        if: github.event.inputs.test_pid != ''
+        run: python3 -c "import sys;sys.path.insert(0,'tools');import fill_meta as f;print(f.meta('${{ github.event.inputs.test_pid }}'))"
       - name: 未取得の資料があるか確かめる
         id: chk
         run: echo "n=$(python3 -c "import json;print(sum(1 for x in json.load(open('data/links.json')) if x.get('auto')))")" >> "$GITHUB_OUTPUT"
