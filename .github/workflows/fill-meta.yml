@@ -1,0 +1,34 @@
+name: 書名などの自動読み込み
+on:
+  push:
+    branches: [main]
+    paths: ['data/links.json']
+  schedule:
+    - cron: '23 * * * *'   # 制限で止まった分を1時間ごとに再開
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fill-meta
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 未取得の資料があるか確かめる
+        id: chk
+        run: echo "n=$(python3 -c "import json;print(sum(1 for x in json.load(open('data/links.json')) if x.get('auto')))")" >> "$GITHUB_OUTPUT"
+      - name: デジタルコレクションから読み込む
+        if: steps.chk.outputs.n != '0'
+        run: python3 tools/fill_meta.py
+      - name: 変わっていれば保存する
+        if: steps.chk.outputs.n != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/links.json
+          git diff --cached --quiet && exit 0
+          git commit -m "書名などを自動で読み込み"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0; sleep 5; done
+          exit 1
