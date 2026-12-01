@@ -9,8 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261201-2">
+<link rel="stylesheet" href="style.css?v=20261201-3">
 <style>
+  body:not(.mode-a) .only-a, body.mode-a .only-b { display:none !important; }
   .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
   .btn { font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; display:inline-flex; gap:5px; align-items:center; }
   .btn.p { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
@@ -62,11 +63,12 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 <div class="wrap">
-  <nav class="nav"><a href="index.html">資料を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html" class="on">編集</a></nav>
-  <h1>リンクの編集</h1>
-  <p class="lead">資料の追加・編集・削除ができます。資料には書籍単位のリンクとコマ単位のリンクを付けられます。タグは付けなくてもかまいません。タグの名前の変更・並べ替えは「タグ」からできます。</p>
+  <nav class="nav"><a href="index.html">資料を探す</a><a href="articles.html">記事を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html" class="on" style="margin-left:auto">編集</a></nav>
+  <h1 id="h1">資料の編集</h1>
+  <div class="chips" style="margin:0 0 10px"><a class="chip" id="mB" href="edit.html">資料</a><a class="chip" id="mA" href="edit.html?m=a">記事</a></div>
+  <p class="lead" id="lead">資料の追加・編集・削除ができます。タグは付けなくてもかまいません。タグの名前の変更・並べ替えは「タグ」からできます。</p>
   <div class="tools">
-    <button class="btn p" data-act="add"><svg class="i"><use href="#i-plus"/></svg>資料を追加</button>
+    <button class="btn p" data-act="add"><svg class="i"><use href="#i-plus"/></svg><span id="addLabel">資料を追加</span></button>
     <button class="btn" data-act="cats"><svg class="i"><use href="#i-list"/></svg>タグ</button>
     <button class="btn" data-act="token"><svg class="i"><use href="#i-key"/></svg>保存の設定</button>
     <span id="status"></span>
@@ -82,14 +84,16 @@
 <dialog id="dlg"><form class="dlg" id="form" method="dialog" autocomplete="off">
   <h2 id="dlgTitle">資料を追加</h2>
   <div class="f">
-    <label class="w">書籍単位のリンク（デジタルコレクションなど）
+    <label class="w" id="uLabel">書籍単位のリンク（デジタルコレクションなど）
       <input type="url" name="u" placeholder="https://dl.ndl.go.jp/pid/1234567">
       <span class="hint" id="uHint">コマのURLを貼っても、書籍のURLに直して入れます。</span></label>
-    <label class="w">書名・名前（必須）<input type="text" name="t" required></label>
-    <label>著者・編者<input type="text" name="w"></label>
-    <label>出版者・提供元<input type="text" name="p"></label>
+    <label class="w" id="tLabel">書名・名前（必須）<input type="text" name="t" required></label>
+    <label class="w only-a">掲載誌・書名（号・巻も）<input type="text" name="src" placeholder="例：アニメージュ 1985年3月号"></label>
+    <label id="wLabel">著者・編者<input type="text" name="w"></label>
+    <label class="only-b">出版者・提供元<input type="text" name="p"></label>
+    <label class="only-a">ページ<input type="text" name="pg" placeholder="例：12-15"></label>
     <label>出版年<input type="text" name="y" inputmode="numeric" placeholder="1978"></label>
-    <label>請求記号<input type="text" name="n" placeholder="KD745-3"></label>
+    <label class="only-b">請求記号<input type="text" name="n" placeholder="KD745-3"></label>
     <div class="w tagf"><span class="hint">タグ（任意・複数可）</span>
       <div class="chips" id="ftags" style="margin-top:4px"></div>
       <div class="krow" style="grid-template-columns:1fr auto;margin-top:6px"><input type="text" id="tagIn" placeholder="新しいタグ（Enterで追加）"><button type="button" class="btn" data-act="ftagAdd">追加</button></div></div>
@@ -99,8 +103,8 @@
       <option value="visit">館内（館内限定）</option>
       <option value="ext">外部（NDL以外のサイト）</option>
       <option value="mixed">混在（資料により異なる）</option></select></label>
-    <label class="w">紹介<textarea name="d" placeholder="どんな資料か、何が調べられるか"></textarea></label>
-    <fieldset><legend>コマ単位のリンク</legend>
+    <label class="w" id="dLabel">紹介<textarea name="d" placeholder="どんな資料か、何が調べられるか"></textarea></label>
+    <fieldset class="only-b" style="display:none"><legend>コマ単位のリンク</legend>
       <div class="hint">デジタルコレクションでページを開き、アドレス欄のURL（…/pid/番号/1/コマ番号）を貼ってください。</div>
       <div id="komas"></div>
       <button type="button" class="btn" data-act="addKoma" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>コマを追加</button>
@@ -145,7 +149,21 @@ const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
 const OWNER = (location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '') || 'nzanke';
 const REPO = (location.hostname.endsWith('.github.io') && location.pathname.split('/')[1]) || 'ndl-anime';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
-const PL = 'data/links.json', PC = 'data/tags.json';
+const MODE = new URLSearchParams(location.search).get('m') === 'a' ? 'a' : 'b';   // b=資料 a=記事
+const PL = MODE === 'a' ? 'data/articles.json' : 'data/links.json', PC = 'data/tags.json';
+let books = [];   // 記事モードで、掲載誌の書誌を補うために使う
+if (MODE === 'a') {
+  document.body.classList.add('mode-a');
+  $('#h1').textContent = '記事の編集'; document.title = '記事の編集｜国会図書館 アニメ資料ガイド';
+  $('#lead').textContent = '雑誌や本の中の記事を、コマ単位のリンクで追加・編集・削除できます。掲載誌がすでに資料として入っていれば、コマのURLを貼ると掲載誌・年・公開範囲を自動で入れます。';
+  $('#uLabel').firstChild.textContent = 'コマ単位のリンク（必須）';
+  $('#tLabel').firstChild.textContent = '記事名（必須）';
+  $('#wLabel').firstChild.textContent = '筆者・話者';
+  $('#dLabel').firstChild.textContent = 'メモ';
+  $('#list').classList.add('ar');
+}
+if (MODE === 'a') $('#addLabel').textContent = '記事を追加';
+$(MODE === 'a' ? '#mA' : '#mB').classList.add('on');
 const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const norm = s => (s || '').normalize('NFKC').toLowerCase();
 const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -165,7 +183,7 @@ async function getFile(path) {
   if (!r || !r.ok) r = await fetch(path + '?t=' + Date.now(), { cache: 'no-store' });
   return r.ok ? r.json() : [];
 }
-async function load() { [data, cats] = await Promise.all([getFile(PL), getFile(PC)]); data.forEach(fix); }
+async function load() { [data, cats, books] = await Promise.all([getFile(PL), getFile(PC), MODE === 'a' ? getFile('data/links.json') : []]); data.forEach(fix); }
 function commit(withCats) {
   pending[PL] = JSON.stringify(data, null, 1);
   if (withCats) pending[PC] = JSON.stringify(cats, null, 1);
@@ -207,6 +225,11 @@ function setStatus(msg, ng) {
 
 /* ---------- 一覧 ---------- */
 const has = (x, t) => t === NONE ? !(x.tags || []).length : (x.tags || []).includes(t);
+// 記事の掲載情報（掲載誌・ページ・コマ）
+function srcOf(x) {
+  const q = parse(x.u) || {}, b = q.pid && books.find(y => (parse(y.u) || {}).pid === q.pid);
+  return [x.src || (b && b.t) || '', x.pg ? 'p.' + x.pg : '', q.koma ? q.koma + 'コマ' : ''].filter(Boolean).join('　');
+}
 function drawKinds() {
   const chip = (lb, v, n) => n || v === kind ? `<button class="chip${v === kind ? ' on' : ''}" data-k="${esc(v)}">${esc(lb)}<small>${n}</small></button>` : '';
   $('#kinds').innerHTML = chip('すべて', '', data.length) +
@@ -221,12 +244,13 @@ function draw() {
   $('#count').textContent = `${res.length} 件 / 全 ${data.length} 件`;
   const so = $('#sort').value, yr = x => +((/\d{4}/.exec(x.y || '') || [])[0]) || null;
   if (so !== 'add') res.sort((p, q) => (yr(p) == null) - (yr(q) == null) || (so === 'asc' ? yr(p) - yr(q) : yr(q) - yr(p)));
-  $('#list').innerHTML = res.length ? '<li class="hd"><span>年</span><span>著者</span><span>タイトル</span><span>公開</span><span>タグ</span><span></span></li>' + res.map(x => {
+  $('#list').innerHTML = res.length ? (MODE === 'a' ? '<li class="hd"><span>年</span><span>筆者</span><span>記事名</span><span>掲載</span><span>公開</span><span>タグ</span><span></span></li>' : '<li class="hd"><span>年</span><span>著者</span><span>タイトル</span><span>公開</span><span>タグ</span><span></span></li>') + res.map(x => {
     const nk = (x.km || []).length, a = ACC[x.a] || ACC.visit;
     return `<li class="r">
       <span class="c-y">${esc(x.y || '')}</span>
       <span class="c-w"${x.w ? ` title="${esc(x.w)}"` : ''}>${esc(x.w || '')}</span>
       <span class="c-t"><span class="t">${esc(x.t)}</span>${nk ? `<span class="ol">コマ${nk}件</span>` : ''}</span>
+      ${MODE === 'a' ? `<span class="c-s">${esc(srcOf(x))}</span>` : ''}
       <span class="c-a"><span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span></span>
       <span class="c-g">${(x.tags || []).map(t => `<span class="tg" style="--h:${hue(t)};cursor:default">${esc(t)}</span>`).join('')}</span>
       <span class="c-b"><button class="ib" data-act="edit" data-id="${esc(x.id)}" title="編集">${ic('pen')}</button><button class="ib" data-act="del" data-id="${esc(x.id)}" title="削除">${ic('del')}</button></span></li>`;
@@ -295,15 +319,15 @@ async function fetchTitle(pid) {
 }
 function openForm(x) {
   editing = x ? x.id : null;
-  $('#dlgTitle').textContent = x ? '資料を編集' : '資料を追加';
+  $('#dlgTitle').textContent = (MODE === 'a' ? '記事' : '資料') + (x ? 'を編集' : 'を追加');
   $('#form').reset(); $('#komas').innerHTML = ''; $('#others').innerHTML = '';
   const v = x || { tags: kind && kind !== NONE ? [kind] : [], a: 'login' };
-  ['u', 't', 'w', 'p', 'y', 'n', 'd'].forEach(k => F()[k].value = v[k] || '');
+  ['u', 't', 'w', 'p', 'y', 'n', 'd', 'src', 'pg'].forEach(k => F()[k].value = v[k] || '');
   F().a.value = v.a || 'visit';
   ftags = (v.tags || []).slice(); drawFtags(); $('#tagIn').value = '';
   (v.km || []).forEach(komaRow); if (!x) komaRow();
   (v.l || []).forEach(otherRow);
-  showUHint();
+  if (MODE === 'a') F().u.dispatchEvent(new Event('input')); else showUHint();
   $('#dlg').showModal();
 }
 function drawFtags() {
@@ -317,6 +341,13 @@ function addFtag() {
 $('#tagIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addFtag(); } });
 $('#form').elements.u.addEventListener('input', () => {
   const p = parse(F().u.value);
+  if (MODE === 'a') {   // 記事：コマのURLはそのまま。掲載誌が資料にあれば書誌を補う
+    const b = p && books.find(y => (parse(y.u) || {}).pid === p.pid);
+    if (b) { if (!F().src.value) F().src.value = b.t; if (!F().y.value && b.y) F().y.value = b.y; if (b.a) F().a.value = b.a; }
+    $('#uHint').className = 'hint' + (p && p.koma ? ' ok' : '');
+    $('#uHint').textContent = p && p.koma ? `${p.koma}コマ目（pid ${p.pid}）${b ? '　掲載誌：' + b.t : ''}` : 'デジタルコレクションでその記事のページを開き、アドレス欄のURL（…/pid/番号/1/コマ番号）を貼ってください。';
+    return;
+  }
   if (p && p.koma) F().u.value = bookUrl(p.pid);   // コマのURLは書籍のURLに直す（コマのリンクは作らない）
   showUHint(); if (p) fetchTitle(p.pid);
 });
@@ -325,7 +356,7 @@ $('#form').addEventListener('submit', e => {
   const f = F(), o = {};
   if ($('#tagIn').value.trim()) addFtag();
   if (ftags.length) o.tags = ftags.slice();
-  ['a', 't', 'w', 'p', 'y', 'n', 'u', 'd'].forEach(k => { const v = f[k].value.trim(); if (v) o[k] = v; });
+  ['a', 't', 'w', 'p', 'y', 'n', 'u', 'd', 'src', 'pg'].forEach(k => { const v = f[k].value.trim(); if (v) o[k] = v; });
   const km = [...document.querySelectorAll('#komas .krow')].map(r => {
     const m = { u: r.querySelector('.kurl').value.trim() }, h = r.querySelector('.kh').value.trim(), pg = r.querySelector('.kpg').value.trim();
     if (h) m.h = h; if (pg) m.pg = pg; return m;
@@ -335,7 +366,7 @@ $('#form').addEventListener('submit', e => {
   const l = [...document.querySelectorAll('#others .krow')].map(r => [r.querySelector('.ol').value.trim(), r.querySelector('.ou').value.trim()]).filter(x => x[1]).map(x => [x[0] || 'リンク', x[1]]);
   if (l.length) o.l = l;
   if (!o.u && km.length) { const p = parse(km[0].u); if (p) o.u = bookUrl(p.pid); }
-  if (!o.u) { alert('書籍単位のリンクか、コマ単位のリンクを1つ以上入れてください。'); return; }
+  if (!o.u) { alert(MODE === 'a' ? '記事のコマ単位のリンクを入れてください。' : '書籍単位のリンクか、コマ単位のリンクを1つ以上入れてください。'); return; }
   if (editing) { const i = data.findIndex(x => x.id === editing); undoStack.push(['edit', i, data[i]]); data[i] = Object.assign({ id: editing }, o); toast('変更しました'); }
   else { data.unshift(Object.assign({ id: uid() }, o)); undoStack.push(['add', data[0].id]); toast('追加しました'); }
   const nw = (o.tags || []).filter(t => !cats.includes(t)); cats.push(...nw);

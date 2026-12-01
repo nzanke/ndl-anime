@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記事を探す｜国会図書館 アニメ資料ガイド</title>
+<meta name="description" content="国立国会図書館デジタルコレクションで読める、雑誌・本の中のアニメ関連記事へのコマ単位のリンク集。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
+<link rel="stylesheet" href="style.css?v=20261201-3">
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a href="index.html">資料を探す</a><a href="articles.html" class="on">記事を探す</a><a href="guide.html">調べ方の手引き</a><a href="edit.html?m=a" style="margin-left:auto">編集</a></nav>
+  <h1>記事を探す</h1>
+  <p class="lead">雑誌や本の中の記事を、デジタルコレクションの該当ページ（コマ）へのリンクで引けます。記事名・筆者・掲載誌で検索でき、タグで絞り込めます。</p>
+
+  <input type="search" id="q" placeholder="記事名・筆者・掲載誌・キーワードで検索">
+  <div class="chips" id="kinds"></div>
+  <div class="opts">
+    <label for="acc">公開範囲</label>
+    <select id="acc">
+      <option value="">すべて</option>
+      <option value="net">全員（インターネット公開）</option>
+      <option value="login">送信（個人送信・図書館送信）</option>
+      <option value="visit">館内（館内限定）</option>
+      <option value="ext">外部（NDL以外のサイト）</option>
+      <option value="mixed">混在（資料により異なる）</option>
+    </select>
+    <label for="sort" style="margin-left:8px">並び順</label>
+    <select id="sort">
+      <option value="desc">年代：新しい順</option>
+      <option value="asc">年代：古い順</option>
+      <option value="add">追加した順</option>
+    </select>
+  </div>
+
+  <p class="count" id="count"></p>
+  <ul class="list grid ar" id="list"></ul>
+
+  <footer class="foot">利用条件は変わることがあるので、リンク先で最新の情報をご確認ください。誤りのご指摘などは X（<a href="https://x.com/bg75gf" target="_blank" rel="noopener">@bg75gf</a>）までご連絡ください。</footer>
+</div>
+
+<script src="common.js?v=20261130-2"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const { ACC, hue, tagsOf, parse, esc, fix } = NDLA;
+  let data = [], order = [], books = [];
+  try {
+    [data, order, books] = await Promise.all(['data/articles.json', 'data/tags.json', 'data/links.json']
+      .map(p => fetch(p, { cache: 'no-cache' }).then(r => r.ok ? r.json() : [])));
+  } catch (e) { $('count').textContent = '資料データを読み込めませんでした。'; return; }
+  // 掲載誌：記事に書いてなければ、同じ pid の資料の書名を使う
+  const bookBy = {}; books.forEach(b => { const q = parse(b.u); if (q) bookBy[q.pid] = b; });
+  function srcOf(x) { const q = parse(x.u) || {}, b = bookBy[q.pid]; if (!x.y && b && b.y) x.y = b.y; if (!x.a && b && b.a) x.a = b.a; return x.src || (b ? b.t : ''); }
+  const norm = s => (s || '').normalize('NFKC').toLowerCase();
+  data.forEach(fix);
+  data.forEach((x, i) => { x._i = i; x._y = +((/\d{4}/.exec(x.y || '') || [])[0]) || null; x.tags = x.tags || []; x._src = srcOf(x); x._s = norm([x.t, x.w, x._src, x.y, x.d, ...x.tags, ...(x.km || []).map(m => m.h)].join(' ')); });
+  const NONE = '\u0000none';
+  const TAGS = tagsOf(data, order).filter(t => data.some(x => x.tags.includes(t)));
+  const hasNone = data.some(x => !x.tags.length);
+
+  let sel = [];   // 選んだタグ（すべてを含む資料に絞る）
+  const match = (x, t) => t === NONE ? !x.tags.length : x.tags.includes(t);
+  function drawTags() {
+    const base = data.filter(x => sel.every(t => match(x, t)));
+    const chip = (label, v) => {
+      const on = sel.includes(v), n = on ? base.length : base.filter(x => match(x, v)).length;
+      return (on || n) ? `<button class="chip${on ? ' on' : ''}" data-v="${esc(v)}">${esc(label)}<small>${n}</small></button>` : '';
+    };
+    $('kinds').innerHTML = `<button class="chip${sel.length ? '' : ' on'}" data-v="">すべて<small>${data.length}</small></button>` +
+      TAGS.map(t => chip(t, t)).join('') + (hasNone ? chip('タグなし', NONE) : '');
+  }
+  $('kinds').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const v = b.dataset.v;
+    sel = !v ? [] : sel.includes(v) ? sel.filter(t => t !== v) : sel.concat(v);
+    drawTags(); search();
+  });
+
+  let terms = [];
+  const hl = s => {
+    let h = esc(s || '');
+    terms.forEach(t => {
+      const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      h = h.replace(re, m => `<mark>${m}</mark>`);
+    });
+    return h;
+  };
+
+  // 1行：年・筆者・記事名・掲載・公開範囲・タグ
+  function row(x) {
+    const a = ACC[x.a] || ACC.visit, q = parse(x.u) || {};
+    const tags = x.tags.map(t => `<button class="tg" data-v="${esc(t)}" style="--h:${hue(t)}">${hl(t)}</button>`).join('');
+    const where = [x._src ? hl(x._src) : '', x.pg ? 'p.' + esc(x.pg) : '', q.koma ? `<span class="kn2">${q.koma}コマ</span>` : ''].filter(Boolean).join('　');
+    return `<li class="r">
+      <span class="c-y">${x.y ? hl(x.y) : ''}</span>
+      <span class="c-w"${x.w ? ` title="${esc(x.w)}"` : ''}>${x.w ? hl(x.w) : ''}</span>
+      <span class="c-t"><a class="t" href="${esc(x.u)}" target="_blank" rel="noopener"${x.d ? ` title="${esc(x.t + '\n' + x.d)}"` : ''}>${hl(x.t)}</a></span>
+      <span class="c-s">${where}</span>
+      <span class="c-a"><span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span></span>
+      <span class="c-g">${tags}</span></li>`;
+  }
+  // 行のタグを押すと、そのタグで絞り込む
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    if (!sel.includes(b.dataset.v)) sel = sel.concat(b.dataset.v);
+    drawTags(); search(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function search() {
+    terms = norm($('q').value).split(/\s+/).filter(Boolean);
+    const acc = $('acc').value;
+    const res = data.filter(x => sel.every(t => match(x, t)) && (!acc || x.a === acc) && terms.every(t => x._s.includes(t)));
+    const so = $('sort').value;   // 年のない資料はどちらの並びでも最後に
+    if (so !== 'add') res.sort((a, b) => (a._y == null) - (b._y == null) || (so === 'asc' ? a._y - b._y : b._y - a._y) || a._i - b._i);
+    $('count').textContent = `${res.length} 件 / 全 ${data.length} 件`;
+    $('list').innerHTML = res.length ? '<li class="hd"><span>年</span><span>筆者</span><span>記事名</span><span>掲載</span><span>公開</span><span>タグ</span></li>' + res.map(row).join('') :
+      (data.length ? '<li class="empty">見つかりませんでした。言葉を短くするか、タグの選択を減らしてください。</li>' : '<li class="empty">まだ記事が登録されていません。</li>');
+  }
+
+  let timer;
+  $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 120); });
+  $('acc').addEventListener('change', search);
+  $('sort').addEventListener('change', search);
+  drawTags(); search();
+})();
+</script>
+<script data-goatcounter="https://nzanke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
