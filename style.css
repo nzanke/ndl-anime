@@ -146,3 +146,8 @@ ul.koma { margin-top:4px; }
 #list.grid.ed .c-t .t { font-weight:700; }
 .c-b { display:flex; gap:0; white-space:nowrap; align-self:center; }
 @media (max-width:699px) { #list.grid.ed .c-b { order:4; margin-left:auto; } }
+/* 著者の列を詰める：最大6文字ほどの幅で折り返し、3行以上は2行目の末尾を「…」で省く */
+#list.grid { grid-template-columns:auto fit-content(6.5em) minmax(0,1fr) auto auto; }
+#list.grid.ed { grid-template-columns:auto fit-content(6.5em) minmax(0,1fr) auto auto auto; }
+.c-w { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; white-space:normal; line-height:1.4; word-break:break-all; }
+@media (max-width:699px) { .c-w { display:inline; -webkit-line-clamp:unset; overflow:visible; word-break:normal; } }
