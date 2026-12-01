@@ -141,3 +141,8 @@ ul.koma { margin-top:4px; }
 .c-t { white-space:normal; flex-wrap:wrap; }
 .c-t .t { overflow:visible; min-width:0; }
 .c-g { flex-wrap:wrap; }
+/* 編集ページの一覧：閲覧ページと同じ列＋右端に編集・削除ボタン */
+#list.grid.ed { grid-template-columns:auto fit-content(10em) minmax(0,1fr) auto auto auto; }
+#list.grid.ed .c-t .t { font-weight:700; }
+.c-b { display:flex; gap:0; white-space:nowrap; align-self:center; }
+@media (max-width:699px) { #list.grid.ed .c-b { order:4; margin-left:auto; } }

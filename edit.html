@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap&text=%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~">
-<link rel="stylesheet" href="style.css?v=20261130-4">
+<link rel="stylesheet" href="style.css?v=20261201-1">
 <style>
   .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
   .btn { font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; display:inline-flex; gap:5px; align-items:center; }
@@ -74,7 +74,9 @@
   <input type="search" id="q" placeholder="編集する資料を検索">
   <div class="chips" id="kinds"></div>
   <p class="count" id="count"></p>
-  <ul class="list" id="list"></ul>
+  <div class="opts"><label for="sort">並び順</label>
+    <select id="sort"><option value="add">追加した順</option><option value="desc">年代：新しい順</option><option value="asc">年代：古い順</option></select></div>
+  <ul class="list grid ed" id="list"></ul>
 </div>
 
 <dialog id="dlg"><form class="dlg" id="form" method="dialog" autocomplete="off">
@@ -217,14 +219,18 @@ function draw() {
   const res = data.filter(x => (!kind || has(x, kind)) &&
     terms.every(t => norm([x.t, x.w, x.p, x.y, x.n, x.d, ...(x.tags || []), ...(x.km || []).map(m => m.h)].join(' ')).includes(t)));
   $('#count').textContent = `${res.length} 件 / 全 ${data.length} 件`;
-  $('#list').innerHTML = res.map(x => {
+  const so = $('#sort').value, yr = x => +((/\d{4}/.exec(x.y || '') || [])[0]) || null;
+  if (so !== 'add') res.sort((p, q) => (yr(p) == null) - (yr(q) == null) || (so === 'asc' ? yr(p) - yr(q) : yr(q) - yr(p)));
+  $('#list').innerHTML = res.length ? '<li class="hd"><span>年</span><span>著者</span><span>タイトル</span><span>公開</span><span>タグ</span><span></span></li>' + res.map(x => {
     const nk = (x.km || []).length, a = ACC[x.a] || ACC.visit;
-    return `<li class="r"><div class="erow"><div class="body"><div class="line">
-      <span class="t">${esc(x.t)}</span><span class="sub">${[x.w, x.y].filter(Boolean).map(esc).join('　')}</span>
-      <span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span>${(x.tags || []).map(t => `<span class="tg" style="--h:${hue(t)};cursor:default">${esc(t)}</span>`).join('')}${nk ? `<span class="sub">コマ${nk}件</span>` : ''}</div></div>
-    <button class="ib" data-act="edit" data-id="${esc(x.id)}" title="編集">${ic('pen')}</button>
-    <button class="ib" data-act="del" data-id="${esc(x.id)}" title="削除">${ic('del')}</button></div></li>`;
-  }).join('') || '<li class="empty">該当する資料がありません。</li>';
+    return `<li class="r">
+      <span class="c-y">${esc(x.y || '')}</span>
+      <span class="c-w">${esc(x.w || '')}</span>
+      <span class="c-t"><span class="t">${esc(x.t)}</span>${nk ? `<span class="ol">コマ${nk}件</span>` : ''}</span>
+      <span class="c-a"><span class="cat" style="--h:${a[1]}" title="${esc(a[2])}">${a[0]}</span></span>
+      <span class="c-g">${(x.tags || []).map(t => `<span class="tg" style="--h:${hue(t)};cursor:default">${esc(t)}</span>`).join('')}</span>
+      <span class="c-b"><button class="ib" data-act="edit" data-id="${esc(x.id)}" title="編集">${ic('pen')}</button><button class="ib" data-act="del" data-id="${esc(x.id)}" title="削除">${ic('del')}</button></span></li>`;
+  }).join('') : '<li class="empty">該当する資料がありません。</li>';
 }
 
 /* ---------- タグの編集 ---------- */
@@ -377,6 +383,7 @@ document.addEventListener('click', e => {
   }
 });
 $('#q').addEventListener('input', draw);
+$('#sort').addEventListener('change', draw);
 
 load().then(() => { draw(); setStatus(); if (Object.keys(pending).length && CFG.token) sync(); })
   .catch(e => { $('#count').textContent = '読み込みに失敗しました：' + e.message; });
